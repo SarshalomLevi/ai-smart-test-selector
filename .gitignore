@@ -47,7 +47,6 @@ mlflow.db
 catboost_info/
 
 # Optional model artifacts
-models/
 artifacts/
 
 # Data files (optional if generated)
