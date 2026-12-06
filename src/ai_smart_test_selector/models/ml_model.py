@@ -6,6 +6,8 @@ from sklearn.metrics import (
     f1_score,
 )
 
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 from sklearn.linear_model import LogisticRegression
 from sklearn.ensemble import (
     RandomForestClassifier,
@@ -13,7 +15,6 @@ from sklearn.ensemble import (
     ExtraTreesClassifier,
 )
 
-# Advanced models (optional but industry-level)
 from xgboost import XGBClassifier
 from lightgbm import LGBMClassifier
 from catboost import CatBoostClassifier
@@ -27,12 +28,11 @@ def train_model(df):
     # -------------------------
     # Features & Target
     # -------------------------
-
-    # Remove non-numeric columns just in case
     X = df.drop(columns=["test_id", "failed"])
 
-    # safety: convert everything to numeric
-    X = X.select_dtypes(include=["number"])
+    # Keep numeric + boolean columns
+    X = X.select_dtypes(include=["number", "bool"])
+
     y = df["failed"]
 
     print(df.dtypes)
@@ -53,19 +53,29 @@ def train_model(df):
     # Models Pool
     # -------------------------
     models = {
-        "logreg": LogisticRegression(max_iter=1000),
+        "logreg": Pipeline(
+            [("scaler", StandardScaler()), ("model", LogisticRegression(max_iter=3000))]
+        ),
         "rf": RandomForestClassifier(
             n_estimators=100,
             random_state=42,
         ),
         "gb": GradientBoostingClassifier(),
-        "extra_trees": ExtraTreesClassifier(random_state=42),
+        "extra_trees": ExtraTreesClassifier(
+            random_state=42,
+        ),
         "xgb": XGBClassifier(
             eval_metric="logloss",
             random_state=42,
         ),
-        "lgbm": LGBMClassifier(),
-        "catboost": CatBoostClassifier(verbose=0),
+        "lgbm": LGBMClassifier(
+            random_state=42,
+            verbose=-1,
+        ),
+        "catboost": CatBoostClassifier(
+            verbose=0,
+            random_state=42,
+        ),
     }
 
     results = {}
